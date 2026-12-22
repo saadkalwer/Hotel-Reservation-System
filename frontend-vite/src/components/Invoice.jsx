@@ -1,109 +1,70 @@
-import { fmtMoney, fmtDate, priceBreakdown, bookingReference } from '../api'
+import { fmtMoney, fmtDate, priceBreakdown, bookingRef } from '../api'
+import { roomName } from './RoomCard'
 
 export default function Invoice({ booking }) {
   if (!booking) return null
 
   const { room, guest, check_in, check_out, id, num_guests } = booking
-  const nights = Math.ceil(
-    (new Date(check_out) - new Date(check_in)) / 86400000
-  )
-  const { subtotal, tax, service, total } = priceBreakdown(
-    room?.price_per_night || 0,
-    nights
-  )
+  const nights = Math.ceil((new Date(check_out) - new Date(check_in)) / 86400000)
+  const { subtotal, tax, service, total } = priceBreakdown(room?.price_per_night || 0, nights)
 
   return (
     <div className="invoice invoice-print">
-      <div className="invoice-header">
-        <div className="invoice-brand">
-          <h2>Grand Palace Hotel</h2>
-          <p>
-            12 Main Boulevard, Gulberg III, Lahore<br />
-            +92 42 1234 5678 · bookings@grandpalace.pk
-          </p>
+      <div className="inv-head">
+        <div className="inv-brand">
+          <h2>Hotel Serenity<em>.</em> Lahore</h2>
+          <p>12 The Mall, Gulberg III, Lahore 54660<br />+92 42 3636 7788 · hello@serenity.pk</p>
         </div>
-        <div className="invoice-meta">
-          <div className="label">Booking Ref</div>
-          <div className="num">{bookingReference(id)}</div>
-          <div style={{ marginTop: '0.5rem', fontSize: '0.78rem', color: 'var(--text-dim)' }}>
-            Issued {fmtDate(new Date())}
-          </div>
+        <div className="inv-meta">
+          <div className="lab">Confirmation</div>
+          <div className="ref">{bookingRef(id)}</div>
+          <div className="date">Issued {fmtDate(new Date())}</div>
         </div>
       </div>
 
-      <div className="invoice-grid">
-        <div className="invoice-block">
+      <div className="inv-grid">
+        <div>
           <h4>Guest</h4>
           <p>
             <strong>{guest?.full_name || '—'}</strong>
             {guest?.email && <>{guest.email}<br /></>}
             {guest?.phone && <>{guest.phone}<br /></>}
-            {guest?.cnic && <>CNIC: {guest.cnic}<br /></>}
-            {guest?.address && <>{guest.address}</>}
+            {guest?.cnic && <>CNIC: {guest.cnic}</>}
           </p>
         </div>
-        <div className="invoice-block">
-          <h4>Stay Details</h4>
+        <div>
+          <h4>Stay</h4>
           <p>
-            <strong>Room {room?.room_number} — {room?.room_type}</strong>
-            Check-in: {fmtDate(check_in)}<br />
-            Check-out: {fmtDate(check_out)}<br />
-            Guests: {num_guests}<br />
-            Nights: {nights}
+            <strong>{room ? roomName(room) : 'Room'}</strong>
+            Room {room?.room_number} · {room?.room_type}<br />
+            {fmtDate(check_in)} → {fmtDate(check_out)}<br />
+            {nights} night{nights > 1 ? 's' : ''} · {num_guests} guest{num_guests > 1 ? 's' : ''}
           </p>
         </div>
       </div>
 
-      <table className="invoice-table">
+      <table className="inv-table">
         <thead>
-          <tr>
-            <th>Description</th>
-            <th className="right">Rate</th>
-            <th className="right">Qty</th>
-            <th className="right">Amount</th>
-          </tr>
+          <tr><th>Description</th><th className="r">Rate</th><th className="r">Qty</th><th className="r">Amount</th></tr>
         </thead>
         <tbody>
           <tr>
-            <td>Room {room?.room_number} — {room?.room_type}</td>
-            <td className="right">{fmtMoney(room?.price_per_night || 0)}</td>
-            <td className="right">{nights} night{nights > 1 ? 's' : ''}</td>
-            <td className="right">{fmtMoney(subtotal)}</td>
+            <td>{room ? roomName(room) : 'Room'}</td>
+            <td className="r">{fmtMoney(room?.price_per_night || 0)}</td>
+            <td className="r">{nights} night{nights > 1 ? 's' : ''}</td>
+            <td className="r">{fmtMoney(subtotal)}</td>
           </tr>
         </tbody>
       </table>
 
-      <div className="invoice-totals">
-        <div className="row">
-          <span>Subtotal</span>
-          <span>{fmtMoney(subtotal)}</span>
-        </div>
-        <div className="row">
-          <span>GST (16%)</span>
-          <span>{fmtMoney(tax)}</span>
-        </div>
-        <div className="row">
-          <span>Service charge (5%)</span>
-          <span>{fmtMoney(service)}</span>
-        </div>
-        <div className="row grand">
-          <span>Total</span>
-          <span>{fmtMoney(total)}</span>
-        </div>
+      <div className="inv-totals">
+        <div className="r"><span>Subtotal</span><span className="n">{fmtMoney(subtotal)}</span></div>
+        <div className="r"><span>GST (16%)</span><span className="n">{fmtMoney(tax)}</span></div>
+        <div className="r"><span>Service charge (5%)</span><span className="n">{fmtMoney(service)}</span></div>
+        <div className="r grand"><span>Total</span><span className="n">{fmtMoney(total)}</span></div>
       </div>
 
-      <p
-        style={{
-          marginTop: '1.5rem',
-          paddingTop: '1rem',
-          borderTop: '1px solid var(--border)',
-          fontSize: '0.78rem',
-          color: 'var(--text-dim)',
-          textAlign: 'center',
-        }}
-      >
-        Thank you for choosing Grand Palace Hotel. Please present this reference at check-in.
-      </p>
+      <div className="inv-foot">Thank you for choosing Hotel Serenity. We look forward to welcoming you.</div>
     </div>
   )
 }

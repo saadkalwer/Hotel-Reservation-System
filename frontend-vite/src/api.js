@@ -18,9 +18,7 @@ export const fmtMoney = (v) =>
 export const fmtDate = (d) => {
   if (!d) return '-'
   return new Date(d).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
+    day: '2-digit', month: 'short', year: 'numeric',
   })
 }
 
@@ -30,39 +28,35 @@ export const todayISO = (offset = 0) => {
   return d.toISOString().split('T')[0]
 }
 
-// Tax + service charge calculation
-export const TAX_RATE = 0.16 // 16% GST (Pakistan)
-export const SERVICE_RATE = 0.05 // 5% service charge
+export const TAX_RATE = 0.16
+export const SERVICE_RATE = 0.05
 
-export function priceBreakdown(roomRate, nights) {
-  const subtotal = roomRate * nights
+export function priceBreakdown(rate, nights) {
+  const subtotal = rate * nights
   const tax = Math.round(subtotal * TAX_RATE)
   const service = Math.round(subtotal * SERVICE_RATE)
   const total = subtotal + tax + service
   return { subtotal, tax, service, total, nights }
 }
 
-// Amenities (hardcoded per type since backend doesn't store them)
-export const AMENITIES_BY_TYPE = {
-  Single: ['wifi', 'ac', 'tv'],
-  Double: ['wifi', 'ac', 'tv', 'breakfast'],
-  Deluxe: ['wifi', 'ac', 'tv', 'breakfast', 'minibar'],
-  Suite: ['wifi', 'ac', 'tv', 'breakfast', 'minibar', 'jacuzzi', 'balcony'],
+export const bookingRef = (id) => 'HSL-' + String(id).padStart(5, '0')
+
+export const niceStatus = (s) => ({
+  confirmed: 'Confirmed',
+  checked_in: 'Checked in',
+  checked_out: 'Checked out',
+  cancelled: 'Cancelled',
+})[s] || s
+
+// Photos for each room type (Unsplash)
+export const PHOTOS = {
+  Single: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80',
+  Double: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80',
+  Deluxe: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+  Suite:  'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
 }
 
-// Static room photos — Unsplash, cached and stable
-export const IMAGE_BY_TYPE = {
-  Single:
-    'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=600&q=80',
-  Double:
-    'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=600&q=80',
-  Deluxe:
-    'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=600&q=80',
-  Suite:
-    'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80',
-}
-
-// CSV export helper
+// CSV export
 export function downloadCSV(rows, filename = 'export.csv') {
   if (!rows.length) return
   const headers = Object.keys(rows[0])
@@ -78,8 +72,4 @@ export function downloadCSV(rows, filename = 'export.csv') {
   a.download = filename
   a.click()
   URL.revokeObjectURL(url)
-}
-
-export function bookingReference(id) {
-  return 'GPH-' + String(id).padStart(5, '0')
 }

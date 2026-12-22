@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { X } from 'lucide-react'
+import { motion } from 'framer-motion'
 
 export default function Modal({ onClose, title, children, wide }) {
   useEffect(() => {
@@ -13,20 +13,27 @@ export default function Modal({ onClose, title, children, wide }) {
   }, [onClose])
 
   return (
-    <div className="modal-overlay no-print" onClick={onClose}>
-      <div
-        className="modal"
-        style={wide ? { maxWidth: '760px' } : undefined}
+    <motion.div
+      className="modal-bg no-print"
+      onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <motion.div
+        className={`modal ${wide ? 'wide' : ''}`}
         onClick={(e) => e.stopPropagation()}
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 20, opacity: 0 }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="modal-head">
           <h3>{title}</h3>
-          <button className="modal-close" onClick={onClose}>
-            <X size={20} />
-          </button>
+          <button className="modal-x" onClick={onClose}>×</button>
         </div>
         <div className="modal-body">{children}</div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }
